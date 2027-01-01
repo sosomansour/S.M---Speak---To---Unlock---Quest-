@@ -271,7 +271,21 @@ captured=true;
 locked=true;
 const spoken=e.results[0][0].transcript;
 const target=current().item[0];
-const correct=similarity(spoken,target)>=0.80;
+let correct;
+
+if(current().si===2){
+  const expected=normalize(target).split(" ").filter(Boolean);
+  const heardWords=normalize(spoken).split(" ").filter(Boolean);
+
+  correct=
+    expected.length===2 &&
+    heardWords.length===2 &&
+    expected[0]===heardWords[0] &&
+    expected[1]===heardWords[1];
+}else{
+  correct=similarity(spoken,target)>=0.80;
+}
+
 if(correct){
 score+=2;
 stageScores[current().si]+=2;
