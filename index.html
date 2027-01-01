@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S.M Speak to Unlock Quest</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#101b32,#243d59);
+color:#fff;
+min-height:100vh;
+padding:20px;
+}
+.container{
+max-width:760px;
+margin:25px auto;
+background:#fff;
+color:#18263d;
+border-radius:24px;
+padding:30px;
+box-shadow:0 15px 45px #0005;
+text-align:center;
+}
+.brand{color:#b28b45;font-weight:bold;letter-spacing:5px;font-size:24px}
+h1{font-size:30px;margin:8px 0;color:#172b48}
+.subtitle{color:#718096;letter-spacing:2px;font-size:12px}
+input{
+width:100%;padding:15px;border:1px solid #ccd4df;
+border-radius:12px;font-size:17px;margin:15px 0;
+}
+button{
+border:0;border-radius:12px;padding:14px 22px;
+background:#b28b45;color:white;font-size:16px;
+font-weight:bold;cursor:pointer;margin:7px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#243d59}
+.card{
+background:#f3f6fa;border-radius:18px;
+padding:25px;margin:20px 0;
+}
+.word{font-size:34px;font-weight:bold;color:#203c60;margin:20px 0}
+.status{min-height:28px;color:#64748b;font-weight:bold}
+.progress{
+height:10px;background:#e4e9ef;border-radius:20px;overflow:hidden;
+}
+.bar{height:100%;width:0;background:#b28b45;transition:.3s}
+.hidden{display:none}
+.score{font-size:48px;color:#b28b45;font-weight:bold}
+.small{font-size:13px;color:#718096}
+.certificate{
+border:7px double #b28b45;padding:35px;margin-top:20px;
+background:#fffdf8;
+}
+.certificate h2{color:#b28b45;font-size:28px}
+footer{font-size:12px;color:#94a3b8;margin-top:25px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="brand">S.M</div>
+<h1>SPEAK TO UNLOCK</h1>
+<div class="subtitle">READ IT · SAY IT · UNLOCK IT</div>
+
+<div id="welcome">
+<div class="card">
+  <h2>Welcome to Your English Quest!</h2>
+  <p>Complete 10 speaking challenges and unlock your final score.</p>
+  <input id="studentName" placeholder="Enter your full name">
+  <button onclick="startGame()">START YOUR QUEST</button>
+</div>
+</div>
+
+<div id="game" class="hidden">
+<p id="counter">Challenge 1 of 10</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<div class="card">
+  <p class="small">READ THE WORD AND SAY IT CLEARLY</p>
+  <div class="word" id="target"></div>
+  <button onclick="listen()">🎙 SPEAK NOW</button>
+  <p class="status" id="status">Press the microphone button to begin.</p>
+  <p class="small" id="heard"></p>
+</div>
+
+<button class="secondary" id="next" onclick="nextChallenge()" disabled>NEXT CHALLENGE</button>
+</div>
+
+<div id="result" class="hidden">
+<h2>Quest Completed!</h2>
+<div class="score" id="finalScore">0/100</div>
+<p id="resultMessage"></p>
+<div class="certificate" id="certificate">
+  <div class="brand">S.M</div>
+  <h2>Certificate of Achievement</h2>
+  <p>This certificate is proudly presented to</p>
+  <h2 id="certName"></h2>
+  <p>For completing the</p>
+  <h2>Speak to Unlock Quest</h2>
+  <p>Final Score</p>
+  <h2 id="certScore"></h2>
+  <p>S.M Translation & Language Training</p>
+  <p class="small">Less studying, more understanding.</p>
+</div>
+<button onclick="window.print()">PRINT / SAVE CERTIFICATE</button>
+<button class="secondary" onclick="location.reload()">PLAY AGAIN</button>
+</div>
+
+<footer>S.M Translation & Language Training</footer>
+</div>
+
+<script>
+const challenges=[
+"Teacher","Beautiful","Family","Comfortable","Important",
+"Language","Education","Communication","Opportunity","Pronunciation"
+];
+
+let current=0;
+let score=0;
+let student="";
+let completed=false;
+let recognition=null;
+let listening=false;
+
+const SpeechRecognition =
+window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function startGame(){
+student=document.getElementById("studentName").value.trim();
+if(!student){
+  alert("Please enter your name first.");
+  return;
+}
+if(!SpeechRecognition){
+  alert("Speech recognition is not supported by this browser. Please try Google Chrome.");
+  return;
+}
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+showChallenge();
+}
+
+function showChallenge(){
+document.getElementById("target").textContent=challenges[current];
+document.getElementById("counter").textContent=
+"Challenge "+(current+1)+" of "+challenges.length;
+document.getElementById("bar").style.width=
+(current/challenges.length*100)+"%";
+document.getElementById("status").textContent=
+"Press the microphone button to begin.";
+document.getElementById("heard").textContent="";
+document.getElementById("next").disabled=true;
+}
+
+function normalize(text){
+return text.toLowerCase().trim()
+.replace(/[.,!?;:'"]/g,"")
+.replace(/\s+/g," ");
+}
+
+function listen(){
+if(listening)return;
+
+recognition=new SpeechRecognition();
+recognition.lang="en-US";
+recognition.continuous=false;
+recognition.interimResults=false;
+recognition.maxAlternatives=1;
+
+listening=true;
+document.getElementById("status").textContent="Listening... Speak now.";
+
+recognition.onresult=function(event){
+  const spoken=event.results[0][0].transcript;
+  document.getElementById("heard").textContent="I heard: "+spoken;
+
+  if(normalize(spoken)===normalize(challenges[current])){
+   score+=10;
+   document.getElementById("status").textContent="Challenge completed! Well done!";
+   document.getElementById("status").style.color="green";
+  }else{
+   document.getElementById("status").textContent=
+   "Not quite! Try again and listen carefully.";
+   document.getElementById("status").style.color="#b45309";
+  }
+};
+
+recognition.onerror=function(event){
+  document.getElementById("status").textContent=
+   event.error==="not-allowed" ?
+   "Microphone permission was denied. Please allow microphone access." :
+   "Could not recognize your speech. Please try again.";
+};
+
+recognition.onend=function(){
+  listening=false;
+  const message=document.getElementById("status").textContent;
+  if(message==="Challenge completed! Well done!"){
+   document.getElementById("next").disabled=false;
+  }
+};
+
+try{recognition.start();}
+catch(e){
+  listening=false;
+  document.getElementById("status").textContent="Please try again.";
+}
+}
+
+function nextChallenge(){
+current++;
+if(current>=challenges.length){
+  finishGame();
+}else{
+  showChallenge();
+}
+}
+
+function finishGame(){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("bar").style.width="100%";
+document.getElementById("finalScore").textContent=score+"/100";
+document.getElementById("resultMessage").textContent=
+score===100?"Outstanding achievement!":
+score>=70?"Well done! Keep practising!":
+"Good effort! Keep practising and try again!";
+document.getElementById("certName").textContent=student;
+document.getElementById("certScore").textContent=score+"/100";
+}
+
+</script>
+
+<style>
+@media print{
+body{background:white;padding:0}
+.container{box-shadow:none;margin:0;width:100%;max-width:100%}
+#welcome,#game,footer,.score,#resultMessage,
+#result button{display:none!important}
+#result{display:block!important}
+.certificate{margin:20px auto;max-width:700px}
+}
+@media(max-width:500px){
+.container{padding:20px 15px}
+h1{font-size:25px}
+.word{font-size:29px}
+}
+</style>
+</body>
+</html>
