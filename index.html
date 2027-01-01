@@ -1,257 +1,361 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S.M Speak to Unlock Quest</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#101b32,#243d59);
-color:#fff;
-min-height:100vh;
-padding:20px;
+body{margin:0;background:#f5f4ed;color:#19342f;font-family:Arial,sans-serif}
+main{max-width:850px;margin:25px auto;padding:18px}
+header{text-align:center;padding:18px;color:#1c6655;font-weight:bold;letter-spacing:2px}
+.card{background:white;border-radius:22px;padding:28px;box-shadow:0 8px 30px #173b3010}
+h1{font-size:38px;line-height:1.15}
+h2{font-size:25px}
+p{line-height:1.6;color:#65736d}
+input{width:100%;padding:15px;border:1px solid #ccd8d1;border-radius:10px;font-size:17px;margin:12px 0}
+button{background:#206653;color:white;border:0;padding:14px 22px;border-radius:11px;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:bold;color:#66746e;font-size:13px}
+.bar{height:9px;background:#e6eee8;border-radius:20px;margin:18px 0;overflow:hidden}
+.fill{height:100%;width:0;background:#32866c;transition:.3s}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}
+.stage{font-size:11px;background:#edf0ec;padding:8px;border-radius:20px;color:#68746e}
+.stage.active{background:#d9eee4;color:#185e4c;font-weight:bold}
+.question{background:#f3f7f2;padding:30px 15px;text-align:center;border-radius:18px;margin:22px 0}
+.kind{font-size:12px;color:#26735d;font-weight:bold;letter-spacing:2px}
+.prompt{font-size:clamp(27px,6vw,43px);font-weight:bold;margin:25px 0;overflow-wrap:anywhere}
+.hint{font-size:14px;color:#69756f}
+.mic{width:75px;height:75px;border-radius:50%;font-size:27px;padding:0}
+.listening{background:#b64c43}
+.status,.feedback,.heard{text-align:center;margin:12px 0;min-height:23px}
+.good{color:#218052;font-weight:bold}
+.bad{color:#ad4545;font-weight:bold}
+.score{text-align:center;font-size:65px;color:#216653;font-weight:bold}
+.certificate{border:7px double #b9a46d;padding:30px;text-align:center;margin:25px 0}
+.certificate h2{font-family:Georgia,serif;font-size:38px}
+.certname{font-size:30px;font-family:Georgia,serif;border-bottom:1px solid #aaa;padding:10px}
+.small{font-size:12px}
+@media(max-width:550px){main{padding:10px}.card{padding:20px}h1{font-size:32px}}
+@media print{
+body{background:white}
+header,#welcome,#quiz,.actions,.note{display:none!important}
+main{margin:0;padding:0}
+#result{display:block!important;box-shadow:none}
+.certificate{margin:30px auto;max-width:750px;min-height:480px;display:flex;flex-direction:column;justify-content:center}
 }
-.container{
-max-width:760px;
-margin:25px auto;
-background:#fff;
-color:#18263d;
-border-radius:24px;
-padding:30px;
-box-shadow:0 15px 45px #0005;
-text-align:center;
-}
-.brand{color:#b28b45;font-weight:bold;letter-spacing:5px;font-size:24px}
-h1{font-size:30px;margin:8px 0;color:#172b48}
-.subtitle{color:#718096;letter-spacing:2px;font-size:12px}
-input{
-width:100%;padding:15px;border:1px solid #ccd4df;
-border-radius:12px;font-size:17px;margin:15px 0;
-}
-button{
-border:0;border-radius:12px;padding:14px 22px;
-background:#b28b45;color:white;font-size:16px;
-font-weight:bold;cursor:pointer;margin:7px;
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#243d59}
-.card{
-background:#f3f6fa;border-radius:18px;
-padding:25px;margin:20px 0;
-}
-.word{font-size:34px;font-weight:bold;color:#203c60;margin:20px 0}
-.status{min-height:28px;color:#64748b;font-weight:bold}
-.progress{
-height:10px;background:#e4e9ef;border-radius:20px;overflow:hidden;
-}
-.bar{height:100%;width:0;background:#b28b45;transition:.3s}
-.hidden{display:none}
-.score{font-size:48px;color:#b28b45;font-weight:bold}
-.small{font-size:13px;color:#718096}
-.certificate{
-border:7px double #b28b45;padding:35px;margin-top:20px;
-background:#fffdf8;
-}
-.certificate h2{color:#b28b45;font-size:28px}
-footer{font-size:12px;color:#94a3b8;margin-top:25px}
 </style>
 </head>
-
 <body>
-<div class="container">
+<main>
+<header>S.M SPEAK TO UNLOCK<br><small>READ IT · SAY IT · UNLOCK IT</small></header>
 
-<div class="brand">S.M</div>
-<h1>SPEAK TO UNLOCK</h1>
-<div class="subtitle">READ IT · SAY IT · UNLOCK IT</div>
+<section class="card" id="welcome">
+<div class="kind">YOUR PRONUNCIATION ADVENTURE</div>
+<h1>Speak up.<br>Unlock your potential.</h1>
+<p>Complete 50 speaking challenges across five stages. Each challenge gives you one recorded attempt and is worth 2 points.</p>
+<label><b>Enter your full name</b></label>
+<input id="student" placeholder="Your full name" maxlength="60">
+<button onclick="start()">Start the Quest →</button>
+<p class="note small">Use Google Chrome and allow microphone access. Speech recognition may vary according to your device, accent and background noise.</p>
+</section>
 
-<div id="welcome">
-<div class="card">
-  <h2>Welcome to Your English Quest!</h2>
-  <p>Complete 10 speaking challenges and unlock your final score.</p>
-  <input id="studentName" placeholder="Enter your full name">
-  <button onclick="startGame()">START YOUR QUEST</button>
+<section class="card hidden" id="quiz">
+<div class="top">
+<span id="stageCount">STAGE 1/5</span>
+<span id="challengeCount">CHALLENGE 1/50</span>
+<span id="scoreCount">SCORE 0/100</span>
 </div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<div class="stages" id="stageLabels"></div>
+<div class="kind" id="kind"></div>
+<h2 id="stageTitle"></h2>
+<p id="stageDescription"></p>
+<div class="question">
+<div class="kind" id="type"></div>
+<div class="prompt" id="prompt"></div>
+<div class="hint" id="hint"></div>
 </div>
-
-<div id="game" class="hidden">
-<p id="counter">Challenge 1 of 10</p>
-<div class="progress"><div class="bar" id="bar"></div></div>
-
-<div class="card">
-  <p class="small">READ THE WORD AND SAY IT CLEARLY</p>
-  <div class="word" id="target"></div>
-  <button onclick="listen()">🎙 SPEAK NOW</button>
-  <p class="status" id="status">Press the microphone button to begin.</p>
-  <p class="small" id="heard"></p>
+<div style="text-align:center">
+<button class="mic" id="mic" onclick="record()">🎙</button>
+<div class="status" id="status">Tap the microphone to begin.</div>
 </div>
+<div class="feedback" id="feedback"></div>
+<div class="heard" id="heard"></div>
+<p class="small note">One captured attempt per challenge. Recording errors or microphone permission problems do not count as pronunciation attempts.</p>
+</section>
 
-<button class="secondary" id="next" onclick="nextChallenge()" disabled>NEXT CHALLENGE</button>
-</div>
-
-<div id="result" class="hidden">
-<h2>Quest Completed!</h2>
+<section class="card hidden" id="result">
+<div style="text-align:center">
+<div class="kind">QUEST COMPLETED</div>
+<h1>Congratulations!</h1>
 <div class="score" id="finalScore">0/100</div>
-<p id="resultMessage"></p>
-<div class="certificate" id="certificate">
-  <div class="brand">S.M</div>
-  <h2>Certificate of Achievement</h2>
-  <p>This certificate is proudly presented to</p>
-  <h2 id="certName"></h2>
-  <p>For completing the</p>
-  <h2>Speak to Unlock Quest</h2>
-  <p>Final Score</p>
-  <h2 id="certScore"></h2>
-  <p>S.M Translation & Language Training</p>
-  <p class="small">Less studying, more understanding.</p>
+<p>Your final result</p>
 </div>
-<button onclick="window.print()">PRINT / SAVE CERTIFICATE</button>
-<button class="secondary" onclick="location.reload()">PLAY AGAIN</button>
+<div class="certificate">
+<div style="letter-spacing:2px;color:#216653;font-weight:bold">S.M TRANSLATION & LANGUAGE TRAINING</div>
+<h2>Certificate of Achievement</h2>
+<p>This certificate is proudly presented to</p>
+<div class="certname" id="certName"></div>
+<p>For completing the 50 challenges of</p>
+<h2 style="font-size:27px">S.M Speak to Unlock Quest</h2>
+<div id="certScore" style="font-size:24px;font-weight:bold;color:#216653"></div>
+<p>READ IT · SAY IT · UNLOCK IT</p>
 </div>
-
-<footer>S.M Translation & Language Training</footer>
+<div class="actions" style="text-align:center">
+<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="location.reload()">Start Again</button>
 </div>
+<p class="small note">This is a speech-recognition practice score, not a professional phonetic assessment.</p>
+</section>
+</main>
 
 <script>
-const challenges=[
-"Teacher","Beautiful","Family","Comfortable","Important",
-"Language","Education","Communication","Opportunity","Pronunciation"
+const SHEET_URL="https://script.google.com/macros/s/AKfycbxVkxBaV75nCUQmjDafzSwhvaL30AdYvs66MJmuAa1YeE3uNSDIDnkuORXbMEgF_fpS4A/exec";
+
+const stages=[
+{title:"Individual Words",description:"Say each word clearly and naturally.",items:[
+["Adventure","Focus on the stressed syllable."],
+["Thoughtful","Notice the TH sound."],
+["Vegetable","Keep the pronunciation natural."],
+["World","Focus on the final consonants."],
+["Through","Start with the TH sound."],
+["February","Keep the syllables smooth."],
+["Entrepreneur","Notice the word stress."],
+["Especially","Keep every syllable clear."],
+["Strength","Pronounce the consonant cluster."],
+["Achievement","Notice the stress pattern."]
+]},
+{title:"Expressions & Idioms",description:"Say each everyday expression naturally.",items:[
+["Piece of cake","Keep the phrase flowing."],
+["Break the ice","Link the words smoothly."],
+["Once in a blue moon","Use natural rhythm."],
+["Under the weather","Focus on clear endings."],
+["A blessing in disguise","Say the whole expression."],
+["Better late than never","Keep the rhythm even."],
+["The best of both worlds","Link the words naturally."],
+["Speak of the devil","Keep the vowel sounds clear."],
+["On the same page","Focus on the final phrase."],
+["It's up to you","Use natural sentence stress."]
+]},
+{title:"Minimal Pairs",description:"Say BOTH words in each pair, in the displayed order.",items:[
+["Ship, sheep","Short i, then long ee."],
+["Bit, beat","Short i, then long ee."],
+["Full, fool","Short oo, then long oo."],
+["Fan, van","Notice the initial F and V."],
+["Rice, rise","Notice the final S and Z."],
+["Sip, zip","Notice the initial S and Z."],
+["Vest, west","Notice V and W."],
+["Cap, cup","Notice the vowel difference."],
+["Thin, then","Notice the TH sounds."],
+["Light, right","Notice L and R."]
+]},
+{title:"Sentences & Intonation",description:"Read each sentence with natural rhythm and expression.",items:[
+["Could you help me, please?","Use polite intonation."],
+["I didn't know you were here.","Stress the key information."],
+["What would you like to do today?","Use natural question intonation."],
+["I'm looking forward to seeing you.","Link words smoothly."],
+["The weather is beautiful this morning.","Keep a steady rhythm."],
+["Would you mind opening the window?","Use polite intonation."],
+["I usually practise English after work.","Notice the main stress."],
+["Learning a language takes time and patience.","Speak smoothly."],
+["Are you sure this is the right direction?","Use a natural rising tone."],
+["That's exactly what I was thinking!","Show emphasis."]
+]},
+{title:"Tongue Twisters",description:"Take a breath and articulate each tongue twister.",items:[
+["She sells seashells by the seashore.","Focus on S and SH."],
+["Peter Piper picked a peck of pickled peppers.","Keep P sounds crisp."],
+["Red lorry, yellow lorry.","Keep the rhythm clear."],
+["A proper copper coffee pot.","Focus on consonants."],
+["Six slippery snails slid slowly seaward.","Take your time."],
+["Truly rural.","Keep the two words distinct."],
+["Fresh fried fish, fish fresh fried.","Focus on F and SH."],
+["Which wristwatches are Swiss wristwatches?","Focus on W and R."],
+["Four fine fresh fish for you.","Keep F sounds consistent."],
+["The thirty-three thieves thought that they thrilled the throne.","Speak slowly and clearly."]
+]}
 ];
 
-let current=0;
+let studentName="";
+let index=0;
 let score=0;
-let student="";
-let completed=false;
+let stageScores=[0,0,0,0,0];
 let recognition=null;
-let listening=false;
+let locked=false;
+let saving=false;
 
-const SpeechRecognition =
-window.SpeechRecognition || window.webkitSpeechRecognition;
+const $=id=>document.getElementById(id);
+const total=50;
 
-function startGame(){
-student=document.getElementById("studentName").value.trim();
-if(!student){
-  alert("Please enter your name first.");
-  return;
-}
-if(!SpeechRecognition){
-  alert("Speech recognition is not supported by this browser. Please try Google Chrome.");
-  return;
-}
-document.getElementById("welcome").classList.add("hidden");
-document.getElementById("game").classList.remove("hidden");
-showChallenge();
+function normalize(s){
+return s.toLowerCase()
+.replace(/[’']/g,"")
+.replace(/[^a-z0-9\s]/g," ")
+.replace(/\s+/g," ").trim();
 }
 
-function showChallenge(){
-document.getElementById("target").textContent=challenges[current];
-document.getElementById("counter").textContent=
-"Challenge "+(current+1)+" of "+challenges.length;
-document.getElementById("bar").style.width=
-(current/challenges.length*100)+"%";
-document.getElementById("status").textContent=
-"Press the microphone button to begin.";
-document.getElementById("heard").textContent="";
-document.getElementById("next").disabled=true;
+function similarity(a,b){
+const A=normalize(a).split(" ").filter(Boolean);
+const B=normalize(b).split(" ").filter(Boolean);
+if(!A.length||!B.length)return 0;
+let matched=0;
+const used=[];
+A.forEach(w=>{
+const j=B.findIndex((x,i)=>x===w&&!used.includes(i));
+if(j>=0){matched++;used.push(j);}
+});
+return (2*matched)/(A.length+B.length);
 }
 
-function normalize(text){
-return text.toLowerCase().trim()
-.replace(/[.,!?;:'"]/g,"")
-.replace(/\s+/g," ");
+function current(){
+const si=Math.floor(index/10);
+const ci=index%10;
+return {si,ci,stage:stages[si],item:stages[si].items[ci]};
 }
 
-function listen(){
-if(listening)return;
+function render(){
+if(index>=total){finish();return;}
+locked=false;
+const c=current();
+$("stageCount").textContent=`STAGE ${c.si+1}/5`;
+$("challengeCount").textContent=`CHALLENGE ${index+1}/50`;
+$("scoreCount").textContent=`SCORE ${score}/100`;
+$("progress").style.width=(index/total*100)+"%";
+$("stageLabels").innerHTML=stages.map((s,i)=>
+`<span class="stage ${i===c.si?"active":i<c.si?"done":""}">${i+1}. ${s.title}</span>`
+).join("");
+$("kind").textContent=`STAGE ${c.si+1} · CHALLENGE ${c.ci+1}/10`;
+$("stageTitle").textContent=c.stage.title;
+$("stageDescription").textContent=c.stage.description;
+$("type").textContent=c.si===0?"WORD":c.si===1?"EXPRESSION":c.si===2?"MINIMAL PAIR":c.si===3?"SENTENCE":"TONGUE TWISTER";
+$("prompt").textContent=c.item[0];
+$("hint").textContent=c.item[1];
+$("status").textContent="Tap the microphone when ready.";
+$("feedback").textContent="";
+$("heard").textContent="";
+$("mic").disabled=false;
+$("mic").classList.remove("listening");
+$("mic").textContent="🎙";
+}
 
-recognition=new SpeechRecognition();
+function start(){
+studentName=$("student").value.trim();
+if(!studentName){alert("Please enter your name.");return;}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert("Please open this activity in Google Chrome.");return;}
+$("welcome").classList.add("hidden");
+$("quiz").classList.remove("hidden");
+render();
+}
+
+function record(){
+if(locked)return;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("status").textContent="Speech recognition is unavailable.";return;}
+recognition=new SR();
 recognition.lang="en-US";
-recognition.continuous=false;
 recognition.interimResults=false;
 recognition.maxAlternatives=1;
+let captured=false;
 
-listening=true;
-document.getElementById("status").textContent="Listening... Speak now.";
-
-recognition.onresult=function(event){
-  const spoken=event.results[0][0].transcript;
-  document.getElementById("heard").textContent="I heard: "+spoken;
-
-  if(normalize(spoken)===normalize(challenges[current])){
-   score+=10;
-   document.getElementById("status").textContent="Challenge completed! Well done!";
-   document.getElementById("status").style.color="green";
-  }else{
-   document.getElementById("status").textContent=
-   "Not quite! Try again and listen carefully.";
-   document.getElementById("status").style.color="#b45309";
-  }
+recognition.onstart=()=>{
+$("mic").disabled=true;
+$("mic").classList.add("listening");
+$("mic").textContent="■";
+$("status").textContent="Listening... Speak now.";
 };
 
-recognition.onerror=function(event){
-  document.getElementById("status").textContent=
-   event.error==="not-allowed" ?
-   "Microphone permission was denied. Please allow microphone access." :
-   "Could not recognize your speech. Please try again.";
+recognition.onresult=e=>{
+captured=true;
+locked=true;
+const spoken=e.results[0][0].transcript;
+const target=current().item[0];
+const correct=similarity(spoken,target)>=0.80;
+if(correct){
+score+=2;
+stageScores[current().si]+=2;
+$("feedback").textContent="✓ Well done! +2 points";
+$("feedback").className="feedback good";
+}else{
+$("feedback").textContent="Not quite this time.";
+$("feedback").className="feedback bad";
+}
+$("heard").textContent=`I heard: "${spoken}"`;
+$("scoreCount").textContent=`SCORE ${score}/100`;
+$("status").textContent="Attempt recorded. Moving to the next challenge...";
+setTimeout(()=>{index++;render();},1600);
 };
 
-recognition.onend=function(){
-  listening=false;
-  const message=document.getElementById("status").textContent;
-  if(message==="Challenge completed! Well done!"){
-   document.getElementById("next").disabled=false;
-  }
+recognition.onerror=e=>{
+$("mic").disabled=false;
+$("mic").classList.remove("listening");
+$("mic").textContent="🎙";
+if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+$("status").textContent="Microphone permission denied. Please allow microphone access.";
+}else if(e.error==="no-speech"){
+$("status").textContent="No speech detected. Your attempt was not used. Tap to try again.";
+}else{
+$("status").textContent="Recording error. Your attempt was not used. Please try again.";
+}
+};
+
+recognition.onend=()=>{
+if(!captured&&!locked){
+$("mic").disabled=false;
+$("mic").classList.remove("listening");
+$("mic").textContent="🎙";
+if($("status").textContent==="Listening... Speak now.")
+$("status").textContent="No response captured. Tap to try again.";
+}
 };
 
 try{recognition.start();}
-catch(e){
-  listening=false;
-  document.getElementById("status").textContent="Please try again.";
+catch(err){
+$("mic").disabled=false;
+$("mic").classList.remove("listening");
+$("status").textContent="Please wait a moment, then try again.";
 }
 }
 
-function nextChallenge(){
-current++;
-if(current>=challenges.length){
-  finishGame();
-}else{
-  showChallenge();
-}
-}
-
-function finishGame(){
-document.getElementById("game").classList.add("hidden");
-document.getElementById("result").classList.remove("hidden");
-document.getElementById("bar").style.width="100%";
-document.getElementById("finalScore").textContent=score+"/100";
-document.getElementById("resultMessage").textContent=
-score===100?"Outstanding achievement!":
-score>=70?"Well done! Keep practising!":
-"Good effort! Keep practising and try again!";
-document.getElementById("certName").textContent=student;
-document.getElementById("certScore").textContent=score+"/100";
+function finish(){
+$("quiz").classList.add("hidden");
+$("result").classList.remove("hidden");
+$("progress").style.width="100%";
+$("finalScore").textContent=score+"/100";
+$("certName").textContent=studentName;
+$("certScore").textContent="Final Score: "+score+"/100";
+saveResult();
 }
 
+function saveResult(){
+if(saving)return;
+saving=true;
+$("certScore").textContent="Final Score: "+score+"/100 · Saving result...";
+const payload={
+studentName:studentName,
+date:new Date().toISOString(),
+words:stageScores[0],
+expressions:stageScores[1],
+minimalPairs:stageScores[2],
+sentences:stageScores[3],
+tongueTwisters:stageScores[4],
+totalScore:score
+};
+fetch(SHEET_URL,{
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"text/plain;charset=utf-8"},
+body:JSON.stringify(payload)
+})
+.then(()=>{
+$("certScore").textContent="Final Score: "+score+"/100";
+})
+.catch(()=>{
+saving=false;
+$("certScore").textContent="Final Score: "+score+"/100 · Result saving failed. Please inform your trainer.";
+});
+}
 </script>
-
-<style>
-@media print{
-body{background:white;padding:0}
-.container{box-shadow:none;margin:0;width:100%;max-width:100%}
-#welcome,#game,footer,.score,#resultMessage,
-#result button{display:none!important}
-#result{display:block!important}
-.certificate{margin:20px auto;max-width:700px}
-}
-@media(max-width:500px){
-.container{padding:20px 15px}
-h1{font-size:25px}
-.word{font-size:29px}
-}
-</style>
 </body>
 </html>
